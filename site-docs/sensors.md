@@ -94,3 +94,12 @@ source or weather integration, so the room entity does not duplicate them.
 The diagnostics do not change the standard climate state, its commands
 or target/range semantics. See the [Loxone structure-file specification](https://www.loxone.com/enen/wp-content/uploads/sites/3/2026/04/1700_Structure-File.pdf)
 (pp. 73–76).
+
+
+## Room controller override reason
+
+The override reason sensor uses stable lowercase enum state keys, translated
+by Home Assistant (English, German, Czech). Automations that compare the old
+English raw states (such as `Window Open`) must use the new key (`window_open`).
+The raw Miniserver reason code is exposed as `reason_code`, including for
+unrecognized future codes.

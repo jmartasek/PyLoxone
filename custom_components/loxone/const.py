@@ -73,6 +73,9 @@ DEFAULT_FORCE_UPDATE = False
 
 SUPPORT_SUN_AUTOMATION = 1024
 SUPPORT_QUICK_SHADE = 2048
+
+# Loxone Pushbutton detail types
+PUSHBUTTON_TYPE_SCENE = 511  # Native Loxone scene (command sequence)
 SUPPORT_SLIGHTLY_OPEN = 4096
 
 SERVICE_ENABLE_SUN_AUTOMATION = "enable_sun_automation"

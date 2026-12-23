@@ -2005,6 +2005,49 @@
   },
   {
     "attributes": {
+      "category": "Security",
+      "device_type": "Pushbutton",
+      "friendly_name": "Movie Night",
+      "platform": "loxone",
+      "room": "Hall",
+      "uuid": "63746c3a-0161-9747-ffff-f6475636e65000511"
+    },
+    "device": {
+      "entry_type": "None",
+      "hw_version": null,
+      "manufacturer": "Loxone",
+      "model": "Scene",
+      "model_id": null,
+      "name": "Movie Night",
+      "suggested_area": "Hall",
+      "sw_version": null,
+      "via_device": null
+    },
+    "device_identifiers": [
+      [
+        "63746c3a-0161-9747-ffff-f6475636e65000511",
+        "loxone"
+      ]
+    ],
+    "disabled": false,
+    "domain": "scene",
+    "entity_id": "scene.hall_movie_night",
+    "original_name": "Movie Night",
+    "registry": {
+      "capabilities": null,
+      "entity_category": "None",
+      "has_entity_name": false,
+      "original_device_class": null,
+      "original_icon": null,
+      "supported_features": 0,
+      "translation_key": null,
+      "unit_of_measurement": null
+    },
+    "state": "unknown",
+    "unique_id": "63746c3a-0161-9747-ffff-f6475636e65000511"
+  },
+  {
+    "attributes": {
       "category": "Comfort",
       "device_type": "Wallbox2",
       "friendly_name": "Wallbox Charging mode",

@@ -9,12 +9,16 @@ import logging
 
 from homeassistant.components.scene import Scene
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .const import (CONF_SCENE_GEN, CONF_SCENE_GEN_DELAY, DEFAULT_DELAY_SCENE,
                     DOMAIN, SENDDOMAIN)
+from .controls import SetupContext, build_control_entities
+from .controls.base import ControlEntity
+from .miniserver import get_miniserver_from_hass
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,7 +38,21 @@ async def async_setup_entry(
     config_entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Scenes after all other platforms are loaded."""
+    """Set up Scenes.
+
+    Native Loxone scenes (Pushbutton with ``details.type`` 511) come from the
+    control registry right away. Light controller mood scenes are generated
+    later, after the light platform is loaded, when enabled in the options.
+    """
+    miniserver = get_miniserver_from_hass(hass, config_entry)
+    loxconfig = miniserver.lox_config.json
+    native_scenes = build_control_entities(
+        Platform.SCENE,
+        SetupContext(hass, config_entry, miniserver, loxconfig, async_add_entities),
+    )
+    if native_scenes:
+        async_add_entities(native_scenes)
+
     delay_scene = config_entry.options.get(CONF_SCENE_GEN_DELAY, DEFAULT_DELAY_SCENE)
     create_scene = config_entry.options.get(CONF_SCENE_GEN, False)
 
@@ -106,6 +124,17 @@ def _belongs_to_entry(entity, config_entry: ConfigEntry) -> bool:
     platform = getattr(entity, "platform", None)
     entry = getattr(platform, "config_entry", None)
     return entry is not None and entry.entry_id == config_entry.entry_id
+
+
+class LoxoneNativeScene(ControlEntity, Scene):
+    """A native Loxone scene: a Pushbutton block of type 511, activated by ``pulse``."""
+
+    def __init__(self, control: dict):
+        super().__init__(control, model="Scene")
+
+    async def async_activate(self, **kwargs):
+        """Activate the scene."""
+        self.send("pulse")
 
 
 class Loxonelightscene(Scene):

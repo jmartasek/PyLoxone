@@ -79,6 +79,10 @@ With the integration option **"Generate scenes"** turned on, the integration cre
 
 The option is set per Miniserver: each integration entry creates scenes only for the light controllers of its own Miniserver. Controllers with the same name on different Miniservers get separate scenes with the same name, so rename them if you expose them to a voice assistant.
 
+## Native scenes
+
+A Loxone scene block (a `Pushbutton` whose `details.type` is 511 in the structure file) becomes a `scene` entity instead of a `button`, so voice assistants (for example Google Home over Matter) can activate it. Activating it sends `pulse`, like pressing the button. This needs no option; it is independent of **"Generate scenes"**.
+
 ## Miniserver firmware update
 
 The Miniserver's device has a **Firmware** update entity. It is **disabled by default**, because it contacts Loxone's update server. To turn it on:

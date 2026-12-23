@@ -30,7 +30,7 @@ Types marked `controls/…` are registered in the `controls/` package (see [Addi
 |---|---|---|---|
 | `Switch` | `controls/basic.py` → `switch.py` | implemented | States `lockedOn`, `jLocked` not used |
 | `TimedSwitch` | `controls/basic.py` → `switch.py` | implemented | `turn_on` only sends `pulse`; the permanent `on` command is missing |
-| `Pushbutton` | `controls/basic.py` → `button.py` | implemented | Only `pulse`; `on` / `off` missing |
+| `Pushbutton` | `controls/basic.py` → `button.py`, `scene.py` | implemented | Only `pulse`; `on` / `off` missing. A scene block (`details.type` 511) becomes a `scene` (`LoxoneNativeScene`) instead of a `button` |
 | `Slider` | `controls/basic.py` → `number.py` | implemented | States `error`, `jLocked` not used |
 | `ValueSelector` | `controls/basic.py` → `number.py` | implemented | States `increaseOnly`, `jLocked` not used |
 | `TextInput` | `controls/basic.py` → `sensor.py`, `text.py` | implemented | `jLocked` and limits not used |
@@ -41,7 +41,7 @@ Types marked `controls/…` are registered in the `controls/` package (see [Addi
 | Control type | File | Status | Open gaps |
 |---|---|---|---|
 | `InfoOnlyAnalog` | `controls/basic.py` → `sensor.py` | implemented | State `error` not used. The JSON sometimes uses the type name `analog` |
-| `InfoOnlyDigital` | `controls/basic.py` → `binary_sensor.py` | implemented | `text` / `image` / `color` not used. The JSON sometimes uses the type name `digital`. Reports `unknown` until the first event |
+| `InfoOnlyDigital` | `controls/basic.py` → `binary_sensor.py` | implemented | `text` / `image` / `color` not used. The JSON sometimes uses the type name `digital`. Reports `unknown` until the first event. Device class door / window / light from name keywords (`BINARY_SENSOR_TYPES`); inverted when `details.text.on` means closed |
 | `InfoOnlyText` | `controls/basic.py` → `sensor.py` | implemented | `details.format` ignored; no 255-character cap |
 | `TextState` | `controls/basic.py` → `sensor.py` | implemented | Read-only. State capped at 255 characters, full text in the `text` attribute. `textAndIcon` is treated as plain text and not yet verified against a live event |
 | `Meter` | `controls/meters.py` → `sensor.py` | implemented | `totalDay` / `totalWeek` / …, `displayType`, `powerName`, `storageMax` and the `reset` command missing |
@@ -55,7 +55,7 @@ Types marked `controls/…` are registered in the `controls/` package (see [Addi
 | `IRoomControllerV2` | `controls/hvac.py` → `climate.py`, `switch.py`, `sensor.py` | partial | A single target in an automatic mode sends `setComfortModeTemp` (the offset) by default, or, with the option *Room controller: set temperature as* = manual override, `override/3/{until}/{temp}`; the service `loxone.set_temporary_temperature` sends the same command with a chosen duration. `until` is seconds since 2009-01-01 UTC and is required: without it no override starts. `setecoplus*` commands are undocumented but accepted by the Miniserver. The temperature settings are read-only attributes of the climate entity: `comfort_temperature`, `comfort_temperature_cool`, `absent_min_offset`, `absent_max_offset`, `frost_protect_temperature`, `heat_protect_temperature` |
 | `IRoomController` | `controls/hvac.py` → `climate.py` | partial | Timer commands, `stop` / `error` / `manualMode` missing; undocumented valve/prepare states to verify |
 | `AcControl` | `controls/hvac.py` → `climate.py` | partial | Direct state access, `minTemp` / `maxTemp` ignored, stray `setMode` on power-off; no real instance tested |
-| `ClimateController`, `ClimateControllerUS` | `controls/hvac.py` → `sensor.py` | partial | Only the request/demand relay. The mode numbering differs between the two types |
+| `ClimateController`, `ClimateControllerUS` | `controls/hvac.py` → `sensor.py` | partial | Linked-room demand relay and native heat demand percentage, stage and status attributes when reported. The mode numbering differs between the two types |
 | `Ventilation` | `controls/fans.py` → `fan.py` | partial | Speed and presets on the fan platform, plus presence (binary sensor) and humidity, air-quality and outdoor-temperature (sensors) as sub-entities, which older versions created on the fan platform. `setMode/2..6` is undocumented and the preset ids are hardcoded |
 
 ## Energy
@@ -81,6 +81,12 @@ Central objects and other blocks registered in the `controls/` package.
 | Control type | File | Status | Open gaps |
 |---|---|---|---|
 | `CentralLightController` | `controls/central.py` → `light` | partial | One light entity. On and off send `selectedcontrols/{ids}/on` and `.../reset` for all members; no entity without member ids. No states of its own: on if any member light controller is on (`activeMoods`; in the manual mode the circuits decide, as for the light controller itself). Attribute `members`. `setMoods` not implemented |
+
+## Dashboards
+
+| Type | File | Status | Notes |
+|---|---|---|---|
+| `SystemScheme` | `schematics.py` | implemented | Not an entity: builds a runtime Lovelace dashboard (`picture-elements`, one view per schematic) from `imagePath`, `schemeSize` and `controlReferences`. Images are downloaded with basic auth to `www/pyloxone/` |
 
 ## Not implemented
 

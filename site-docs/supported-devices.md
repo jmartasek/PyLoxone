@@ -34,7 +34,7 @@ If your control is missing or only partly supported, please open a [feature requ
 |---|---|---|---|
 | `Switch` | `switch` | ✅ Supported | |
 | `TimedSwitch` | `switch` | ✅ Supported | Turning on sends a pulse. |
-| `Pushbutton` | `button` | ✅ Supported | Buttons are stateless, see [Known limitations](known-limitations.md). |
+| `Pushbutton` | `button`, `scene` | ✅ Supported | Buttons are stateless, see [Known limitations](known-limitations.md). A Loxone scene block becomes a `scene`, see [Native scenes](setup.md#native-scenes). |
 | `Slider` | `number` | ✅ Supported | |
 | `ValueSelector` | `number` | ✅ Supported | |
 | `TextInput` | `text`, `sensor` | ✅ Supported | |
@@ -45,7 +45,7 @@ If your control is missing or only partly supported, please open a [feature requ
 | Loxone control | Home Assistant | Status | Notes |
 |---|---|---|---|
 | `InfoOnlyAnalog` | `sensor` | ✅ Supported | Device class is detected from the unit, see [Sensors](sensors.md). |
-| `InfoOnlyDigital` | `binary_sensor` | ✅ Supported | Shows `unknown` until the first value arrives. |
+| `InfoOnlyDigital` | `binary_sensor` | ✅ Supported | Shows `unknown` until the first value arrives. Door, window and light are detected from the name, see [Binary sensor device class](sensors.md#binary-sensor-device-class). |
 | `InfoOnlyText` | `sensor` | ✅ Supported | Also text memory flags once "Use" is ticked in Loxone Config. |
 | `TextState` | `sensor` | ✅ Supported | Read-only. State is limited to 255 characters; the full text is in the `text` attribute. |
 | `Meter` | `sensor` | ✅ Supported | |
@@ -59,7 +59,7 @@ If your control is missing or only partly supported, please open a [feature requ
 | `IRoomControllerV2` | `climate`, `switch`, `sensor` | 🟡 Partial | A fixed temperature for a chosen time is available as the `loxone.set_temporary_temperature` service. The comfort, economy offset and protection temperatures are read-only attributes. |
 | `IRoomController` | `climate` | 🟡 Partial | Timer commands are missing. |
 | `AcControl` | `climate` | 🟡 Partial | |
-| `ClimateController`, `ClimateControllerUS` | `sensor` | 🟡 Partial | Only the heating/cooling demand is exposed. |
+| `ClimateController`, `ClimateControllerUS` | `sensor` | 🟡 Partial | Linked-room demand counts; native heat demand percentage, stage and status attributes when reported. |
 | `Ventilation` | `fan` | 🟡 Partial | Speed and presets, plus presence, humidity, air-quality and outdoor-temperature sensors. |
 
 ## Security, audio and intercom
@@ -77,6 +77,7 @@ If your control is missing or only partly supported, please open a [feature requ
 |---|---|---|---|
 | Message Center / System Status | `sensor`, repairs | ✅ Supported | See [Message Center and repairs](message-center.md) and the [blueprints](blueprints.md). |
 | Miniserver firmware | `update` | ✅ Supported | Notification only, no install; disabled by default. See [Miniserver firmware update](setup.md#miniserver-firmware-update). |
+| `SystemScheme` (schematic) | Dashboard | ✅ Supported | A "Schematics" dashboard in the sidebar, see [Schematics dashboard](setup.md#schematics-dashboard). |
 | `AlarmChain`, `AlarmClock` | – | ❌ Not supported | |
 
 ## Energy

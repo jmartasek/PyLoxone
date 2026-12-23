@@ -8,7 +8,13 @@ from __future__ import annotations
 
 from homeassistant.const import Platform
 
+from ..const import PUSHBUTTON_TYPE_SCENE
 from .base import ControlDef, SetupContext
+
+
+def _is_native_scene(control: dict) -> bool:
+    """Return whether the Pushbutton is a Loxone scene block (``details.type`` 511)."""
+    return (control.get("details") or {}).get("type") == PUSHBUTTON_TYPE_SCENE
 
 
 def _info_only_analog(control: dict, ctx: SetupContext) -> list:
@@ -74,7 +80,17 @@ def _timed_switch(control: dict, ctx: SetupContext) -> list:
 def _button(control: dict, ctx: SetupContext) -> list:
     from ..button import LoxoneButton
 
+    if _is_native_scene(control):
+        return []  # created on the scene platform, see _native_scene
     return [LoxoneButton(control)]
+
+
+def _native_scene(control: dict, ctx: SetupContext) -> list:
+    from ..scene import LoxoneNativeScene
+
+    if not _is_native_scene(control):
+        return []
+    return [LoxoneNativeScene(control)]
 
 
 def _number(control: dict, ctx: SetupContext) -> list:
@@ -95,5 +111,6 @@ CONTROLS = (
     ControlDef(types=("Switch",), platform=Platform.SWITCH, factory=_switch),
     ControlDef(types=("TimedSwitch",), platform=Platform.SWITCH, factory=_timed_switch),
     ControlDef(types=("Pushbutton",), platform=Platform.BUTTON, factory=_button),
+    ControlDef(types=("Pushbutton",), platform=Platform.SCENE, factory=_native_scene),
     ControlDef(types=("Slider", "ValueSelector"), platform=Platform.NUMBER, factory=_number),
 )

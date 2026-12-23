@@ -54,7 +54,19 @@
           "prepare_heat_up": "Prepare State Heat Up",
           "prepare_cool_down": "Prepare State Cool Down",
           "overridden_by_source": "Overridden by source",
-          "fixed": "Fixed Setpoint"
+          "cooling_forbidden": "Cooling Forbidden",
+          "heating_forbidden": "Heating Forbidden",
+          "manual": "Manual",
+          "no_cooling_available": "No Cooling Available",
+          "no_heating_available": "No Heating Available",
+          "low_request": "Low request",
+          "pause_timer": "Pause timer",
+          "different_mode": "Different mode",
+          "load_shedding": "Load shedding",
+          "locked": "Locked",
+          "device_offline": "Device offline",
+          "different_mode_than_central": "Different mode than central",
+          "unrecognized": "Unrecognized reason"
         }
       },
       "window_state": {

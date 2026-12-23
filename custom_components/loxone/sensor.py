@@ -58,27 +58,27 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
 
 # IRoomControllerV2 overrideReason (structure file spec: overrideEntries.reason).
 OVERRIDE_REASONS = {
-    0: "None",
-    1: "Presence",
-    2: "Window Open",
-    3: "Comfort Override",
-    4: "Eco Override",
-    5: "Eco+ Override",
-    6: "Prepare State Heat Up",
-    7: "Prepare State Cool Down",
-    8: "Overridden by source",
-    9: "Cooling Forbidden",
-    10: "Heating Forbidden",
-    11: "Manual",
-    12: "No Cooling Available",
-    13: "No Heating Available",
-    14: "Low request",
-    15: "Pause timer",
-    16: "Different mode",
-    17: "Load shedding",
-    18: "Locked",
-    19: "Device offline",
-    20: "Different mode than central",
+    0: "none",
+    1: "presence",
+    2: "window_open",
+    3: "comfort_override",
+    4: "eco_override",
+    5: "eco_plus_override",
+    6: "prepare_heat_up",
+    7: "prepare_cool_down",
+    8: "overridden_by_source",
+    9: "cooling_forbidden",
+    10: "heating_forbidden",
+    11: "manual",
+    12: "no_cooling_available",
+    13: "no_heating_available",
+    14: "low_request",
+    15: "pause_timer",
+    16: "different_mode",
+    17: "load_shedding",
+    18: "locked",
+    19: "device_offline",
+    20: "different_mode_than_central",
 }
 
 class LoxoneEntityDescription(SensorEntityDescription, frozen_or_thawed=True):
@@ -655,14 +655,15 @@ class LoxoneRoomControllerOverrideSensor(SensorEntity):
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "override_reason"
 
     def __init__(self, name: str, uuid: str, device_info: DeviceInfo, parent_uuid: str):
         self._attr_name = name
         self._uuid = uuid
         self._attr_unique_id = uuid
         self._attr_device_info = device_info
-        self._attr_native_value = "None"
-        self._attr_options = list(OVERRIDE_REASONS.values())
+        self._attr_native_value = "none"
+        self._attr_options = [*OVERRIDE_REASONS.values(), "unrecognized"]
         self._parent_uuid = parent_uuid
 
     async def async_added_to_hass(self):
@@ -675,9 +676,8 @@ class LoxoneRoomControllerOverrideSensor(SensorEntity):
         if self._uuid in e.data:
             # No clamping: reasons above 14 used to be reported as 14.
             reason_code = int(e.data[self._uuid])
-            self._attr_native_value = OVERRIDE_REASONS.get(reason_code, f"Unknown ({reason_code})")
-            if self._attr_native_value.startswith("Unknown") and self._attr_native_value not in self._attr_options:
-                self._attr_options.append(self._attr_native_value)
+            self._attr_native_value = OVERRIDE_REASONS.get(reason_code, "unrecognized")
+            self._attr_extra_state_attributes = {"reason_code": reason_code}
             self.async_schedule_update_ha_state()
 
 class LoxoneClimateController(LoxoneEntity, SensorEntity):
@@ -757,13 +757,24 @@ class LoxoneClimateController(LoxoneEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        """Return detailed demand attributes."""
-        return {
+        """Return linked-room counts and native HVAC diagnostics."""
+        attrs = {
             **self._attr_extra_state_attributes,
             "heat_demand": self._heat_demand,
             "cool_demand": self._cool_demand,
             "device_type": self.type,
         }
+        for state_name, attribute_name in (
+            ("demandHeat", "loxone_demand_heat_percent"),
+            ("stage", "loxone_stage"),
+            ("currentStatus", "loxone_current_status"),
+        ):
+            state_uuid = self._stateAttribUuids.get(state_name)
+            if state_uuid is not None:
+                value = self._stateAttribValues.get(state_uuid)
+                if value is not None:
+                    attrs[attribute_name] = value
+        return attrs
 
 class LoxoneNotificationsSensor(LoxoneEntity, SensorEntity):
     _attr_should_poll = False

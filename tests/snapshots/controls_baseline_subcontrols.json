@@ -788,6 +788,7 @@
   {
     "attributes": {
       "category": "Doors",
+      "device_class": "door",
       "device_type": "digital",
       "friendly_name": "Main Door",
       "platform": "loxone",
@@ -820,7 +821,7 @@
       "capabilities": null,
       "entity_category": "None",
       "has_entity_name": false,
-      "original_device_class": null,
+      "original_device_class": "door",
       "original_icon": null,
       "supported_features": 0,
       "translation_key": null,
@@ -2005,6 +2006,49 @@
   },
   {
     "attributes": {
+      "category": "Security",
+      "device_type": "Pushbutton",
+      "friendly_name": "Movie Night",
+      "platform": "loxone",
+      "room": "Hall",
+      "uuid": "63746c3a-0161-9747-ffff-f6475636e65000511"
+    },
+    "device": {
+      "entry_type": "None",
+      "hw_version": null,
+      "manufacturer": "Loxone",
+      "model": "Scene",
+      "model_id": null,
+      "name": "Movie Night",
+      "suggested_area": "Hall",
+      "sw_version": null,
+      "via_device": null
+    },
+    "device_identifiers": [
+      [
+        "63746c3a-0161-9747-ffff-f6475636e65000511",
+        "loxone"
+      ]
+    ],
+    "disabled": false,
+    "domain": "scene",
+    "entity_id": "scene.hall_movie_night",
+    "original_name": "Movie Night",
+    "registry": {
+      "capabilities": null,
+      "entity_category": "None",
+      "has_entity_name": false,
+      "original_device_class": null,
+      "original_icon": null,
+      "supported_features": 0,
+      "translation_key": null,
+      "unit_of_measurement": null
+    },
+    "state": "unknown",
+    "unique_id": "63746c3a-0161-9747-ffff-f6475636e65000511"
+  },
+  {
+    "attributes": {
       "category": "Comfort",
       "device_type": "Wallbox2",
       "friendly_name": "Wallbox Charging mode",
@@ -2302,27 +2346,28 @@
       "device_class": "enum",
       "friendly_name": "Bedroom Controller Override Reason",
       "options": [
-        "None",
-        "Presence",
-        "Window Open",
-        "Comfort Override",
-        "Eco Override",
-        "Eco+ Override",
-        "Prepare State Heat Up",
-        "Prepare State Cool Down",
-        "Overridden by source",
-        "Cooling Forbidden",
-        "Heating Forbidden",
-        "Manual",
-        "No Cooling Available",
-        "No Heating Available",
-        "Low request",
-        "Pause timer",
-        "Different mode",
-        "Load shedding",
-        "Locked",
-        "Device offline",
-        "Different mode than central"
+        "none",
+        "presence",
+        "window_open",
+        "comfort_override",
+        "eco_override",
+        "eco_plus_override",
+        "prepare_heat_up",
+        "prepare_cool_down",
+        "overridden_by_source",
+        "cooling_forbidden",
+        "heating_forbidden",
+        "manual",
+        "no_cooling_available",
+        "no_heating_available",
+        "low_request",
+        "pause_timer",
+        "different_mode",
+        "load_shedding",
+        "locked",
+        "device_offline",
+        "different_mode_than_central",
+        "unrecognized"
       ]
     },
     "device": {
@@ -2349,27 +2394,28 @@
     "registry": {
       "capabilities": {
         "options": [
-          "None",
-          "Presence",
-          "Window Open",
-          "Comfort Override",
-          "Eco Override",
-          "Eco+ Override",
-          "Prepare State Heat Up",
-          "Prepare State Cool Down",
-          "Overridden by source",
-          "Cooling Forbidden",
-          "Heating Forbidden",
-          "Manual",
-          "No Cooling Available",
-          "No Heating Available",
-          "Low request",
-          "Pause timer",
-          "Different mode",
-          "Load shedding",
-          "Locked",
-          "Device offline",
-          "Different mode than central"
+          "none",
+          "presence",
+          "window_open",
+          "comfort_override",
+          "eco_override",
+          "eco_plus_override",
+          "prepare_heat_up",
+          "prepare_cool_down",
+          "overridden_by_source",
+          "cooling_forbidden",
+          "heating_forbidden",
+          "manual",
+          "no_cooling_available",
+          "no_heating_available",
+          "low_request",
+          "pause_timer",
+          "different_mode",
+          "load_shedding",
+          "locked",
+          "device_offline",
+          "different_mode_than_central",
+          "unrecognized"
         ]
       },
       "entity_category": "diagnostic",
@@ -2377,10 +2423,10 @@
       "original_device_class": "enum",
       "original_icon": null,
       "supported_features": 0,
-      "translation_key": null,
+      "translation_key": "override_reason",
       "unit_of_measurement": null
     },
-    "state": "None",
+    "state": "none",
     "unique_id": "36333734-0135-9336-ffff-d303132362d3000053"
   },
   {

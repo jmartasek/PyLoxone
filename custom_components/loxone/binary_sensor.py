@@ -5,7 +5,8 @@ from __future__ import annotations
 import logging
 
 from homeassistant.components.binary_sensor import (BinarySensorDeviceClass,
-                                                    BinarySensorEntity)
+                                                    BinarySensorEntity,
+                                                    BinarySensorEntityDescription)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (CONF_VALUE_TEMPLATE,
                                  STATE_OFF, STATE_ON, STATE_UNKNOWN)
@@ -29,6 +30,65 @@ LOXONE_DEVICE_CLASS_MAP: dict[str, BinarySensorDeviceClass] = {
     "presence": BinarySensorDeviceClass.PRESENCE,
     "smoke": BinarySensorDeviceClass.SMOKE,
 }
+
+
+class LoxoneBinarySensorDescription(BinarySensorEntityDescription, frozen_or_thawed=True):
+    """Describes a Loxone binary sensor entity.
+
+    Mirrors LoxoneEntityDescription from sensor.py: carries the matching
+    criteria (control type, name keywords) and the resulting device class.
+    """
+
+    loxone_type: str
+    name_keywords: tuple[str, ...] = ()
+
+
+# InfoOnlyDigital has no device class of its own; the name decides (CZ/EN/DE/FR).
+# Keywords are matched as substrings of the lower-cased control name.
+BINARY_SENSOR_TYPES: tuple[LoxoneBinarySensorDescription, ...] = (
+    LoxoneBinarySensorDescription(
+        key="door",
+        loxone_type="digital",
+        name_keywords=("dveře", "dvere", "door", "tür", "tuer", "porte"),
+        device_class=BinarySensorDeviceClass.DOOR,
+    ),
+    LoxoneBinarySensorDescription(
+        key="window",
+        loxone_type="digital",
+        name_keywords=("okno", "window", "fenster", "fenêtre", "fenetre"),
+        device_class=BinarySensorDeviceClass.WINDOW,
+    ),
+    LoxoneBinarySensorDescription(
+        key="light",
+        loxone_type="digital",
+        name_keywords=(
+            "světlo", "svetlo", "lampička", "lampicka", "lampa",
+            "light", "lamp",
+            "licht", "lampe", "leuchte",
+            "lumière", "lumiere",
+        ),
+        device_class=BinarySensorDeviceClass.LIGHT,
+    ),
+)
+
+# details.text.on values meaning "closed": Loxone reports 1 for them, while
+# Home Assistant's door/window classes read "on" as open.
+INVERTED_ON_TEXTS: frozenset[str] = frozenset(
+    {"closed", "zu", "geschlossen", "fermé", "ferme", "zavřeno", "zavreno"}
+)
+
+
+def match_binary_sensor_description(
+    loxone_type: str, name: str = "",
+) -> LoxoneBinarySensorDescription | None:
+    """Return the first description whose type and name keyword match, else None."""
+    name_lower = name.lower()
+    for desc in BINARY_SENSOR_TYPES:
+        if loxone_type != desc.loxone_type:
+            continue
+        if not desc.name_keywords or any(kw in name_lower for kw in desc.name_keywords):
+            return desc
+    return None
 
 
 async def async_setup_platform(
@@ -125,8 +185,15 @@ class LoxoneDigitalSensor(ControlEntity, BinarySensorEntity):
         self._attr_available = True
         if self.type in LOXONE_DEVICE_CLASS_MAP:
             self._attr_device_class = LOXONE_DEVICE_CLASS_MAP[self.type]
+        elif (desc := match_binary_sensor_description(self.type, self.name)) is not None:
+            self._attr_device_class = desc.device_class
         else:
             self._attr_device_class = None
+
+        # Loxone sends 1 for details.text.on; when that text means "closed",
+        # flip the value so on = open as Home Assistant expects.
+        on_text = ((self.details.get("text") or {}).get("on") or "").strip().lower()
+        self._inverted = on_text in INVERTED_ON_TEXTS
 
         device_uuid = self._parent_id or self.unique_id
 
@@ -167,6 +234,8 @@ class LoxoneDigitalSensor(ControlEntity, BinarySensorEntity):
                 on = value.strip().lower() != "off"
             else:
                 on = False
+            if self._inverted:
+                on = not on
             self._state = self._on_state if on else self._off_state
             if not self._attr_available:
                 self._attr_available = True

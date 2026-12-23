@@ -34,3 +34,17 @@ homeassistant:
     sensor.*humidity*:
       device_class: humidity
 ```
+
+## Binary sensor device class
+
+`PresenceDetector` and `SmokeAlarm` get the `presence` and `smoke` device class. An `InfoOnlyDigital` has no device class of its own; its name decides (case-insensitive, any part of the name):
+
+| Device class | Name contains |
+|---|---|
+| `door` | "dveře", "dvere", "door", "tür", "tuer", "porte" |
+| `window` | "okno", "window", "fenster", "fenêtre", "fenetre" |
+| `light` | "světlo", "svetlo", "lampička", "lampicka", "lampa", "light", "lamp", "licht", "lampe", "leuchte", "lumière", "lumiere" |
+
+Home Assistant reads `on` as open for doors and windows. If the "on" text of the digital input in Loxone Config means closed ("Closed", "Zu", "Geschlossen", "Fermé", "Zavřeno"), the value is inverted, so the entity still shows open and closed correctly.
+
+The `customize` override above works for binary sensors too.

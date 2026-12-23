@@ -82,6 +82,12 @@ Central objects and other blocks registered in the `controls/` package.
 |---|---|---|---|
 | `CentralLightController` | `controls/central.py` → `light` | partial | One light entity. On and off send `selectedcontrols/{ids}/on` and `.../reset` for all members; no entity without member ids. No states of its own: on if any member light controller is on (`activeMoods`; in the manual mode the circuits decide, as for the light controller itself). Attribute `members`. `setMoods` not implemented |
 
+## Dashboards
+
+| Type | File | Status | Notes |
+|---|---|---|---|
+| `SystemScheme` | `schematics.py` | implemented | Not an entity: builds a runtime Lovelace dashboard (`picture-elements`, one view per schematic) from `imagePath`, `schemeSize` and `controlReferences`. Images are downloaded with basic auth to `www/pyloxone/` |
+
 ## Not implemented
 
 `AlarmChain`, `AlarmClock`, `LightController`.

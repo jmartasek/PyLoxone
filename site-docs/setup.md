@@ -79,6 +79,14 @@ With the integration option **"Generate scenes"** turned on, the integration cre
 
 The option is set per Miniserver: each integration entry creates scenes only for the light controllers of its own Miniserver. Controllers with the same name on different Miniservers get separate scenes with the same name, so rename them if you expose them to a voice assistant.
 
+## Schematics dashboard
+
+If the Loxone configuration has schematics (`SystemScheme`), the integration adds a **Schematics** dashboard to the sidebar, one view per schematic. Each view shows the schematic picture with the linked entities at their positions from Loxone Config: lights, switches and scenes toggle on tap, sensors show their value.
+
+The pictures are downloaded from the Miniserver to `<config>/www/pyloxone/` and served under `/local/pyloxone/`. A picture is downloaded again only when its version in the structure file changes. The Miniserver serves them only with the password, and the integration removes the password once it has a token. A changed picture is therefore downloaded only while the password is stored, for example right after the integration was set up or reauthenticated; until then the last downloaded version is shown.
+
+The dashboard exists only while the integration runs; its layout is generated again at every start, so edits to it are lost.
+
 ## Miniserver firmware update
 
 The Miniserver's device has a **Firmware** update entity. It is **disabled by default**, because it contacts Loxone's update server. To turn it on:

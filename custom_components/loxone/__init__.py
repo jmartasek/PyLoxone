@@ -1191,6 +1191,17 @@ async def async_setup_entry(hass, config_entry):
 
     await start_event()
 
+    # Dashboard from the SystemScheme controls, if the structure has any.
+    # Entry background task: cancelled automatically on unload.
+    from .schematics import async_remove_schematics, async_setup_schematics
+
+    config_entry.async_create_background_task(
+        hass,
+        async_setup_schematics(hass, config_entry, coordinator),
+        name=f"loxone schematics {config_entry.entry_id}",
+    )
+    config_entry.async_on_unload(lambda: async_remove_schematics(hass, config_entry))
+
     return True
 
 

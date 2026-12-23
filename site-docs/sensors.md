@@ -34,3 +34,11 @@ homeassistant:
     sensor.*humidity*:
       device_class: humidity
 ```
+
+## Room controller override reason
+
+The override reason sensor uses stable lowercase enum state keys, translated
+by Home Assistant (English, German, Czech). Automations that compare the old
+English raw states (such as `Window Open`) must use the new key (`window_open`).
+The raw Miniserver reason code is exposed as `reason_code`, including for
+unrecognized future codes.

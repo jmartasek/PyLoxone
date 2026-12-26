@@ -27,6 +27,11 @@ The recommended setup is the [dev container](devcontainer.md). It contains Pytho
 | `scripts/lint` | Formats the code with `ruff format` |
 | `scripts/docs` | Live preview of this documentation |
 
+## Local Home Assistant
+
+Use the [Docker Compose helper](local-home-assistant.md) to run Home Assistant
+from a checkout or compare branches in separate Git worktrees.
+
 ## Running the tests
 
 ```bash

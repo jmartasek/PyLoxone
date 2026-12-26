@@ -1,0 +1,255 @@
+#!/usr/bin/env bash
+# scripts/ha — Home Assistant development helper
+# Run a development Home Assistant instance against this checkout.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+
+# Auto-initialize if .env is missing (self-healing for worktrees)
+if [[ "${1:-help}" != help && "${1:-help}" != --help ]] &&
+    [[ ! -f "$PROJECT_DIR/.env" || ! -f "$PROJECT_DIR/docker-compose.yaml" ]]; then
+    bash "$SCRIPT_DIR/worktree-init" || { echo "ERROR: worktree-init failed" >&2; exit 1; }
+fi
+
+# Load config from .env
+if [[ -f "$PROJECT_DIR/.env" ]]; then
+    set -a; source "$PROJECT_DIR/.env"; set +a
+fi
+
+: "${HA_PORT:=8123}"
+: "${HA_URL:=http://127.0.0.1:${HA_PORT}}"
+: "${HA_VERSION:=$(sed -n 's/^homeassistant==//p' "$PROJECT_DIR/requirements-ha.txt")}"
+export HA_PORT HA_VERSION
+: "${HA_CONTAINER:=hass_dev}"
+
+_compose() {
+    docker compose --env-file /dev/null -f "$PROJECT_DIR/docker-compose.yaml" "$@"
+}
+
+_wait_for_ha() {
+    local i=0
+    while (( i < 30 )); do
+        sleep 3
+        # Accept any HTTP response (200, 302/onboarding, 401) as "HA is up"
+        local code
+        code=$(curl -s -o /dev/null -w '%{http_code}' "$HA_URL/" 2>/dev/null || echo 0)
+        if (( code >= 200 && code < 500 )); then
+            echo "Home Assistant is up at $HA_URL."
+            return 0
+        fi
+        i=$((i + 1))
+    done
+    echo "ERROR: HA did not come back within 90s" >&2
+    return 1
+}
+
+# Commands that need authentication
+_require_token() {
+    if [[ -z "${HA_TOKEN:-}" ]]; then
+        echo "ERROR: HA_TOKEN not set — add it to .env" >&2
+        exit 1
+    fi
+}
+
+AUTH=""
+_api() {
+    _require_token
+    AUTH="Authorization: Bearer $HA_TOKEN"
+    local method="$1" path="$2"; shift 2
+    curl -sf -X "$method" "$HA_URL$path" -H "$AUTH" -H "Content-Type: application/json" "$@"
+}
+
+_json() { python3 -m json.tool 2>/dev/null || cat; }
+
+# Auto-discover Loxone config entry ID
+_entry_id() {
+    _api GET /api/config/config_entries/entry | \
+        python3 -c "import json,sys;[print(e['entry_id']) for e in json.load(sys.stdin) if e['domain']=='loxone']" | head -1
+}
+
+cmd_status() {
+    _api GET /api/ | _json
+}
+
+cmd_entities() {
+    local domain="${1:-}"
+    if [[ -z "$domain" ]]; then
+        _api GET /api/states | python3 -c "
+import json,sys
+for s in json.load(sys.stdin):
+    dc=s.get('attributes',{}).get('device_class','')
+    u=s.get('attributes',{}).get('unit_of_measurement','')
+    extra=[]
+    if dc: extra.append(dc)
+    if u: extra.append(u)
+    tag=(' ('+', '.join(extra)+')') if extra else ''
+    print(f\"{s['entity_id']}: {s['state']}{tag}\")
+"
+    else
+        _api GET /api/states | python3 -c "
+import json,sys
+for s in json.load(sys.stdin):
+    if not s['entity_id'].startswith('$domain.'): continue
+    dc=s.get('attributes',{}).get('device_class','')
+    u=s.get('attributes',{}).get('unit_of_measurement','')
+    extra=[]
+    if dc: extra.append(dc)
+    if u: extra.append(u)
+    tag=(' ('+', '.join(extra)+')') if extra else ''
+    print(f\"{s['entity_id']}: {s['state']}{tag}\")
+"
+    fi
+}
+
+cmd_state() {
+    local entity_id="${1:?Usage: scripts/ha state <entity_id>}"
+    _api GET "/api/states/$entity_id" | _json
+}
+
+cmd_logs() {
+    local lines="${1:-50}"
+    docker logs --tail "$lines" "$HA_CONTAINER" 2>&1
+}
+
+cmd_restart() {
+    echo "Restarting HA (graceful)..."
+    _api POST /api/services/homeassistant/restart -d '{}' >/dev/null 2>&1 || true
+    _wait_for_ha
+}
+
+cmd_call() {
+    local domain="${1:?Usage: scripts/ha call <domain> <service> [json_data]}"
+    local service="${2:?Usage: scripts/ha call <domain> <service> [json_data]}"
+    local data=${3-'{}'}
+    _api POST "/api/services/$domain/$service" -d "$data" | _json
+}
+
+cmd_flow_start() {
+    local step="${1:-}"
+    local entry_id
+    entry_id="$(_entry_id)"
+    if [[ -z "$entry_id" ]]; then
+        echo "ERROR: No Loxone config entry found" >&2; return 1
+    fi
+    local result
+    result="$(_api POST /api/config/config_entries/options/flow -d "{\"handler\":\"$entry_id\"}")"
+    if [[ -n "$step" ]]; then
+        local flow_id
+        flow_id="$(echo "$result" | python3 -c "import json,sys;print(json.load(sys.stdin)['flow_id'])")"
+        result="$(_api POST "/api/config/config_entries/options/flow/$flow_id" -d "{\"next_step_id\":\"$step\"}")"
+    fi
+    echo "$result" | _json
+}
+
+cmd_flow_submit() {
+    local flow_id="${1:?Usage: scripts/ha flow-submit <flow_id> <json_data>}"
+    local data="${2:?Usage: scripts/ha flow-submit <flow_id> <json_data>}"
+    _api POST "/api/config/config_entries/options/flow/$flow_id" -d "$data" | _json
+}
+
+cmd_log_level() {
+    local logger="${1:?Usage: scripts/ha log-level <logger> <level>}"
+    local level="${2:?Usage: scripts/ha log-level <logger> <level>}"
+    _api POST /api/services/logger/set_level -d "{\"$logger\":\"$level\"}" | _json
+}
+
+cmd_setup_start() {
+    local result
+    result="$(_api POST /api/config/config_entries/flow -d '{"handler":"loxone"}')"
+    local flow_id
+    flow_id="$(echo "$result" | python3 -c "import json,sys;print(json.load(sys.stdin)['flow_id'])")"
+    echo "Flow started: $flow_id"
+    # Auto-submit credentials from .env if available
+    if [[ -n "${LOXONE_USER:-}" && -n "${LOXONE_PASSWORD:-}" && -n "${LOXONE_HOST:-}" ]]; then
+        local port="${LOXONE_PORT:-80}"
+        echo "Submitting credentials from .env ..."
+        python3 -c '
+import json
+import os
+import sys
+
+print(json.dumps({
+    "username": os.environ["LOXONE_USER"],
+    "password": os.environ["LOXONE_PASSWORD"],
+    "host": os.environ["LOXONE_HOST"],
+    "port": int(sys.argv[1]),
+    "generate_scenes": True,
+    "generate_scenes_delay": 3,
+    "generate_lightcontroller_subcontrols": False,
+}))
+' "$port" | _api POST "/api/config/config_entries/flow/$flow_id" --data-binary @- | _json
+    else
+        echo "$result" | _json
+    fi
+}
+
+cmd_up() {
+    _compose up -d
+    echo "Waiting for HA..."
+    _wait_for_ha
+}
+
+cmd_down() {
+    _compose down
+}
+
+cmd_upgrade() {
+    local version="${1:?Usage: scripts/ha upgrade <version>  (e.g. 2026.4.0)}"
+    echo "Upgrading HA to $version..."
+    if grep -q '^HA_VERSION=' "$PROJECT_DIR/.env" 2>/dev/null; then
+        sed -i "s/^HA_VERSION=.*/HA_VERSION=$version/" "$PROJECT_DIR/.env"
+    else
+        echo "HA_VERSION=$version" >> "$PROJECT_DIR/.env"
+    fi
+    _compose pull
+    _compose up -d
+    echo "Waiting for HA..."
+    _wait_for_ha
+}
+
+cmd_help() {
+    cat <<'EOF'
+Usage: scripts/ha <command> [args]
+
+Container lifecycle:
+  up                             Start HA container (pulls if needed)
+  down                           Stop HA container
+  upgrade <version>              Upgrade HA to specific version (e.g. 2026.4.0)
+
+Runtime:
+  status                         Check if HA is reachable
+  restart                        Graceful restart, waits until back up
+  logs [lines]                   Docker logs (default 50)
+  log-level <logger> <level>     Set runtime log level
+
+Entities & state:
+  entities [domain]              List entities (compact format)
+  state <entity_id>              Full state + attributes of one entity
+  call <domain> <service> [json] Call any HA service
+
+Loxone config:
+  setup-start                    Start initial Loxone config flow (uses .env creds)
+  flow-start [step]              Start Loxone options flow
+  flow-submit <flow_id> <json>   Submit data to an active flow
+EOF
+}
+
+case "${1:-help}" in
+    up)           cmd_up ;;
+    down)         cmd_down ;;
+    upgrade)      shift; cmd_upgrade "$@" ;;
+    status)       cmd_status ;;
+    entities)     cmd_entities "${2:-}" ;;
+    state)        shift; cmd_state "$@" ;;
+    logs)         cmd_logs "${2:-50}" ;;
+    logs-follow)  docker logs -f "$HA_CONTAINER" 2>&1 ;;
+    restart)      cmd_restart ;;
+    call)         shift; cmd_call "$@" ;;
+    setup-start)  cmd_setup_start ;;
+    flow-start)   cmd_flow_start "${2:-}" ;;
+    flow-submit)  shift; cmd_flow_submit "$@" ;;
+    log-level)    shift; cmd_log_level "$@" ;;
+    help|--help)  cmd_help ;;
+    *)            echo "Unknown command: $1" >&2; cmd_help; exit 1 ;;
+esac

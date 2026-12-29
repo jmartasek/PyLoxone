@@ -637,13 +637,11 @@ class LoxoneRoomControllerV2(RoomControllerActionsMixin, LoxoneEntity, ClimateEn
         if not known:
             return False
         self._schedule_values.update(known)
-        schedule = build_schedule(
-            *(
-                self._schedule_values.get(self._schedule_states.get(name))
-                for name in ("entriesAndDefaultValue", "modeList", "mode")
-            ),
-            self._every_mode,
+        table, mode_list, active_mode = (
+            self._schedule_values.get(self._schedule_states.get(name))
+            for name in ("entriesAndDefaultValue", "modeList", "mode")
         )
+        schedule = build_schedule(table, mode_list, active_mode, self._every_mode)
         if schedule == self._schedule:
             return False
         self._schedule = schedule

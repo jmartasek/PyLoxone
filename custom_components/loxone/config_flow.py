@@ -293,7 +293,8 @@ OPTIONS_FLOW = {
 }
 
 
-class LoxoneFlowHandler(SchemaConfigFlowHandler, domain=DOMAIN):
+# The standalone mypy job does not install Home Assistant.
+class LoxoneFlowHandler(SchemaConfigFlowHandler, domain=DOMAIN):  # type: ignore[call-arg]
     """Handle Loxone config flow."""
 
     VERSION = 5

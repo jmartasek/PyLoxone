@@ -103,7 +103,8 @@ OVERRIDE_REASONS = {
     28: "AC silent mode",
 }
 
-class LoxoneEntityDescription(SensorEntityDescription, frozen_or_thawed=True):
+# The standalone mypy job does not install Home Assistant.
+class LoxoneEntityDescription(SensorEntityDescription, frozen_or_thawed=True):  # type: ignore[call-arg]
     """
     Describes a Loxone sensor entity.
 

@@ -47,3 +47,16 @@ jobs:
       - name: ruff check (advisory)
         continue-on-error: true
         run: ruff check . --statistics
+
+  typecheck:
+    name: Type check (mypy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install dependencies
+        run: pip install -r requirements.txt mypy
+      - name: Run mypy
+        run: mypy --explicit-package-bases custom_components/loxone/

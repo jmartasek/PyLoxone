@@ -1,8 +1,7 @@
 # SPDX-FileCopyrightText: 2017-2026 Joachim Dehli and PyLoxone contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Rename entity unique IDs that moved to the ``-`` separator, and move the
-ventilation sensors to their own platforms.
+"""Migrate entity unique IDs and entity registry entries across platforms.
 
 Entities that were created with ``_`` (or with no separator) keep their
 entity_id, history and user settings when the registry renames their unique
@@ -16,6 +15,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterable
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -72,6 +72,35 @@ def rename_yaml_sensor(hass: HomeAssistant, uuid_action: str, name: str) -> None
     _rename(er.async_get(hass), "sensor", f"{uuid_action}{name}", f"{uuid_action}-{name}")
 
 
+def _move_entity_to_domain(
+    registry: er.EntityRegistry, config_entry: ConfigEntry, old: er.RegistryEntry, target: str
+) -> None:
+    """Create the target entry with the old settings before removing the source."""
+    if registry.async_get_entity_id(target, DOMAIN, old.unique_id) is not None:
+        _LOGGER.warning("Not moving %s to %s: it exists there already", old.entity_id, target)
+        return
+    new = registry.async_get_or_create(
+        target,
+        DOMAIN,
+        old.unique_id,
+        config_entry=config_entry,
+        device_id=old.device_id,
+        suggested_object_id=old.entity_id.split(".", 1)[1],
+        disabled_by=old.disabled_by,
+        hidden_by=old.hidden_by,
+    )
+    registry.async_update_entity(
+        new.entity_id,
+        name=old.name,
+        icon=old.icon,
+        area_id=old.area_id,
+        labels=old.labels,
+        aliases=old.aliases,
+    )
+    registry.async_remove(old.entity_id)
+    _LOGGER.info("Moved %s to %s", old.entity_id, new.entity_id)
+
+
 def move_ventilation_sensors(hass: HomeAssistant, config_entry, loxconfig: dict) -> None:
     """Move the sensors of a Ventilation from the fan platform to their own.
 
@@ -91,26 +120,14 @@ def move_ventilation_sensors(hass: HomeAssistant, config_entry, loxconfig: dict)
         # The fan itself has the control's uuidAction as unique ID, never a state UUID.
         if old.domain != "fan" or old.platform != DOMAIN or target is None:
             continue
-        if registry.async_get_entity_id(target, DOMAIN, old.unique_id) is not None:
-            _LOGGER.warning("Not moving %s to %s: it exists there already", old.entity_id, target)
-            continue
-        new = registry.async_get_or_create(
-            target,
-            DOMAIN,
-            old.unique_id,
-            config_entry=config_entry,
-            device_id=old.device_id,
-            suggested_object_id=old.entity_id.split(".", 1)[1],
-            disabled_by=old.disabled_by,
-            hidden_by=old.hidden_by,
-        )
-        registry.async_update_entity(
-            new.entity_id,
-            name=old.name,
-            icon=old.icon,
-            area_id=old.area_id,
-            labels=old.labels,
-            aliases=old.aliases,
-        )
-        registry.async_remove(old.entity_id)
-        _LOGGER.info("Moved %s to %s", old.entity_id, new.entity_id)
+        _move_entity_to_domain(registry, config_entry, old, target)
+
+
+def move_native_scenes(
+    hass: HomeAssistant, config_entry: ConfigEntry, scene_uuids: set[str]
+) -> None:
+    """Move this Miniserver's native scene blocks from button to scene."""
+    registry = er.async_get(hass)
+    for old in er.async_entries_for_config_entry(registry, config_entry.entry_id):
+        if old.domain == "button" and old.platform == DOMAIN and old.unique_id in scene_uuids:
+            _move_entity_to_domain(registry, config_entry, old, "scene")

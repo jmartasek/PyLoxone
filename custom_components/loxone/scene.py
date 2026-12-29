@@ -19,10 +19,11 @@ from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .const import (CONF_SCENE_GEN, CONF_SCENE_GEN_DELAY, DEFAULT_DELAY_SCENE,
                     DOMAIN, SENDDOMAIN)
-from .lights.lightcontroller import LoxoneLightControllerV2
 from .controls import SetupContext, build_control_entities
 from .controls.base import ControlEntity
+from .lights.lightcontroller import LoxoneLightControllerV2
 from .miniserver import get_miniserver_from_hass
+from .unique_id_migration import move_native_scenes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,6 +56,7 @@ async def async_setup_entry(
         SetupContext(hass, config_entry, miniserver, loxconfig, async_add_entities),
     )
     if native_scenes:
+        move_native_scenes(hass, config_entry, {scene.uuidAction for scene in native_scenes})
         async_add_entities(native_scenes)
 
     delay_scene = config_entry.options.get(CONF_SCENE_GEN_DELAY, DEFAULT_DELAY_SCENE)
@@ -136,7 +138,7 @@ class LoxoneNativeScene(ControlEntity, Scene):
     def __init__(self, control: dict):
         super().__init__(control, model="Scene")
 
-    async def async_activate(self, **kwargs):
+    async def async_activate(self, **kwargs) -> None:
         """Activate the scene."""
         self.send("pulse")
 

@@ -19,4 +19,6 @@ Do not change an ID without a migration. The migration in `custom_components/lox
 
 A change of platform cannot be a rename, because Home Assistant does not change the domain of an entity ID. `move_ventilation_sensors` in the same module does it for the ventilation sensors, which older versions created on the fan platform: it creates the entry again in the right domain with the same object ID and the user's name, icon, area, labels and disabled state, then removes the old one. Entity history stays under the old entity ID.
 
+`move_native_scenes` uses the same registry move for Loxone Scene blocks that older versions exposed as buttons. The control UUID stays the same, and references to the old entity ID need to be updated by the user.
+
 Keep the IDs stable with tests: `tests/test_unique_id_migration.py` starts the integration with entries under the old IDs and checks that they are renamed, not duplicated. An intended ID change needs an updated test and a migration entry.

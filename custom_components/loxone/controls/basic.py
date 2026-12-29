@@ -17,7 +17,8 @@ from .base import ControlDef, SetupContext
 
 def _is_native_scene(control: dict) -> bool:
     """Return whether the Pushbutton is a Loxone scene block (``details.type`` 511)."""
-    return (control.get("details") or {}).get("type") == PUSHBUTTON_TYPE_SCENE
+    details = control.get("details")
+    return isinstance(details, dict) and details.get("type") == PUSHBUTTON_TYPE_SCENE
 
 
 def _info_only_analog(control: dict, ctx: SetupContext) -> list:

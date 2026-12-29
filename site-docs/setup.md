@@ -126,7 +126,9 @@ The option is set per Miniserver: each integration entry creates scenes only for
 
 ## Native scenes
 
-A Loxone scene block (a `Pushbutton` whose `details.type` is 511 in the structure file) becomes a `scene` entity instead of a `button`, so voice assistants (for example Google Home over Matter) can activate it. Activating it sends `pulse`, like pressing the button. This needs no option; it is independent of **"Generate scenes"**.
+[Loxone Scene blocks](https://www.loxone.com/enen/kb/scene/) appear as Home Assistant `scene` entities. Activating one with `scene.turn_on` sends `pulse` to the Miniserver, which runs the actions configured in Loxone. Native scenes are available even when **"Generate scenes"** for lighting moods is off.
+
+On upgrade, an existing scene block's `button` registry entry moves to the `scene` domain and carries over its entity settings. Home Assistant keeps history under the old entity ID. Update dashboards and automations that reference the old `button` entity. For actions that called `button.press`, use `scene.turn_on` with the new `scene` entity ID.
 
 ## Miniserver firmware update
 

@@ -128,6 +128,15 @@ The option is set per Miniserver: each integration entry creates scenes only for
 
 A Loxone scene block (a `Pushbutton` whose `details.type` is 511 in the structure file) becomes a `scene` entity instead of a `button`, so voice assistants (for example Google Home over Matter) can activate it. Activating it sends `pulse`, like pressing the button. This needs no option; it is independent of **"Generate scenes"**.
 
+
+## Schematics dashboard
+
+If the Loxone configuration has schematics (`SystemScheme`), the integration adds a **Schematics** dashboard to the sidebar, one view per schematic. Each view shows the schematic picture with the linked entities at their positions from Loxone Config: lights, switches and scenes toggle on tap, sensors show their value.
+
+The pictures are downloaded from the Miniserver to `<config>/www/pyloxone/` and served under `/local/pyloxone/`. A picture is downloaded again only when its version in the structure file changes. The Miniserver serves them only with the password, and the integration removes the password once it has a token. A changed picture is therefore downloaded only while the password is stored, for example right after the integration was set up or reauthenticated; until then the last downloaded version is shown.
+
+The dashboard exists only while the integration runs; its layout is generated again at every start, so edits to it are lost.
+
 ## Miniserver firmware update
 
 The Miniserver's device has a **Firmware** update entity. It is **disabled by default**, because it contacts Loxone's update server. To turn it on:

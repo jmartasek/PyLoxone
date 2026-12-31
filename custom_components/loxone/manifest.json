@@ -1,6 +1,7 @@
 {
   "domain": "loxone",
   "name": "PyLoxone",
+  "after_dependencies": ["frontend", "http", "lovelace"],
   "codeowners": ["@JoDehli"],
   "config_flow": true,
   "dependencies": [],

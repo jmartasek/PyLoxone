@@ -34,7 +34,7 @@ If your control is missing or only partly supported, please open a [feature requ
 |---|---|---|---|
 | `Switch` | `switch` | ✅ Supported | |
 | `TimedSwitch` | `switch` | ✅ Supported | Turning on starts the countdown. If it is already on, a stairwell light switch restarts the countdown and a comfort switch stays as it is. |
-| `Pushbutton` | `button` | ✅ Supported | Buttons are stateless, see [Known limitations](known-limitations.md). |
+| `Pushbutton` | `button`, `scene` | ✅ Supported | Buttons are stateless, see [Known limitations](known-limitations.md). A Loxone scene block becomes a `scene`, see [Native scenes](setup.md#native-scenes). |
 | `Slider` | `number` | ✅ Supported | |
 | `ValueSelector` | `number` | ✅ Supported | |
 | `TextInput` | `text`, `sensor` | ✅ Supported | |

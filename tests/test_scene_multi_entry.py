@@ -1,11 +1,12 @@
 """Scenes are generated only from the light controllers of their own entry."""
 
 import asyncio
-import pytest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from custom_components.loxone.const import CONF_SCENE_GEN
+import pytest
+
+from custom_components.loxone.const import CONF_SCENE_GEN, DOMAIN
 from custom_components.loxone.lights.lightcontroller import LoxoneLightControllerV2
 from custom_components.loxone.scene import _belongs_to_entry, async_setup_entry
 
@@ -16,8 +17,14 @@ def _light(entry_id):
 
 async def test_unload_cancels_pending_scene_generation():
     callbacks = []
-    entry = SimpleNamespace(options={CONF_SCENE_GEN: True}, async_on_unload=callbacks.append)
-    hass = SimpleNamespace(loop=Mock())
+    entry = SimpleNamespace(
+        entry_id="a", options={CONF_SCENE_GEN: True}, async_on_unload=callbacks.append
+    )
+    miniserver = SimpleNamespace(lox_config=SimpleNamespace(json={"controls": {}}))
+    hass = SimpleNamespace(
+        data={DOMAIN: {entry.entry_id: SimpleNamespace(miniserver=miniserver)}},
+        loop=Mock(),
+    )
     await async_setup_entry(hass, entry, Mock())
     timer = hass.loop.call_later.return_value
     timer.cancel.assert_not_called()
@@ -53,12 +60,17 @@ def test_scenes_come_from_light_controllers_only(second_name):
 
     scheduled = []
     tasks = []
+
     def call_later(delay, action):
         scheduled.append(action)
         return Mock()
 
+    miniserver = SimpleNamespace(lox_config=SimpleNamespace(json={"controls": {}}))
     hass = SimpleNamespace(
-        data={"light": SimpleNamespace(get_entity=entities.get)},
+        data={
+            DOMAIN: {entry.entry_id: SimpleNamespace(miniserver=miniserver)},
+            "light": SimpleNamespace(get_entity=entities.get),
+        },
         states=SimpleNamespace(
             async_entity_ids=lambda domain: list(entities),
             get=lambda entity_id: SimpleNamespace(attributes={"platform": "loxone"}),

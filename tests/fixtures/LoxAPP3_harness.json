@@ -645,6 +645,22 @@
       "isFavorite": false,
       "isSecured": false
     },
+    "63746c3a-0161-9747-ffff-f6475636e65000511": {
+      "name": "Movie Night",
+      "type": "Pushbutton",
+      "uuidAction": "63746c3a-0161-9747-ffff-f6475636e65000511",
+      "room": "726f6f6d-0105-9616-ffff-c726f6f6d3a4000005",
+      "cat": "6361743a-0160-9637-ffff-269747963617000096",
+      "details": {
+        "type": 511
+      },
+      "states": {
+        "active": "36333734-0162-9336-ffff-d3031363e65000512"
+      },
+      "defaultRating": 0,
+      "isFavorite": false,
+      "isSecured": false
+    },
     "63746c3a-0161-9747-ffff-f64756365205000097": {
       "name": "Introduce Pushbutton",
       "type": "Pushbutton",

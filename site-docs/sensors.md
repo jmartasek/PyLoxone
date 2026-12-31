@@ -108,3 +108,13 @@ or target/range semantics. See the [Loxone structure-file specification](https:/
 Home Assistant reads `on` as open for doors and windows. If the "on" text of the digital input in Loxone Config means closed ("Closed", "Zu", "Geschlossen", "Fermé", "Zavřeno"), the value is inverted, so the entity still shows open and closed correctly.
 
 [Home Assistant entity customization](sensor-device-classes.md#a-single-sensor) works for binary sensors too.
+
+
+
+## Room controller override reason
+
+The override reason sensor uses stable lowercase enum state keys, translated
+by Home Assistant (English, German, Czech). Automations that compare the old
+English raw states (such as `Window Open`) must use the new key (`window_open`).
+The raw Miniserver reason code is exposed as `reason_code`, including for
+unrecognized future codes.

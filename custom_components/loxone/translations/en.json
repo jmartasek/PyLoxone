@@ -54,7 +54,27 @@
           "prepare_heat_up": "Prepare State Heat Up",
           "prepare_cool_down": "Prepare State Cool Down",
           "overridden_by_source": "Overridden by source",
-          "fixed": "Fixed Setpoint"
+          "cooling_forbidden": "Cooling Forbidden",
+          "heating_forbidden": "Heating Forbidden",
+          "manual": "Manual",
+          "no_cooling_available": "No Cooling Available",
+          "no_heating_available": "No Heating Available",
+          "low_request": "Low request",
+          "pause_timer": "Pause timer",
+          "different_mode": "Different mode",
+          "load_shedding": "Load shedding",
+          "locked": "Locked",
+          "device_offline": "Device offline",
+          "different_mode_than_central": "Different mode than central",
+          "air_device_inactive": "Air device inactive",
+          "mode_differs_from_ac_central": "Mode differs from AC central",
+          "mode_differs_from_ac_unit": "Mode differs from AC unit",
+          "heating_blocked_by_outdoor_temperature_limit": "Heating blocked by outdoor temperature limit",
+          "cooling_blocked_by_outdoor_temperature_limit": "Cooling blocked by outdoor temperature limit",
+          "heating_mode_disabled": "Heating mode disabled",
+          "cooling_mode_disabled": "Cooling mode disabled",
+          "ac_silent_mode": "AC silent mode",
+          "unrecognized": "Unrecognized reason"
         }
       },
       "window_state": {

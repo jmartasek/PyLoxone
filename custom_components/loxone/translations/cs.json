@@ -54,7 +54,27 @@
           "prepare_heat_up": "Příprava vytápění",
           "prepare_cool_down": "Příprava chlazení",
           "overridden_by_source": "Řízeno nadřazeným zdrojem",
-          "fixed": "Pevná žádaná hodnota"
+          "cooling_forbidden": "Chlazení zakázáno",
+          "heating_forbidden": "Vytápění zakázáno",
+          "manual": "Ruční režim",
+          "no_cooling_available": "Chlazení není dostupné",
+          "no_heating_available": "Vytápění není dostupné",
+          "low_request": "Nízký požadavek",
+          "pause_timer": "Časovač pauzy",
+          "different_mode": "Odlišný režim",
+          "load_shedding": "Omezení zátěže",
+          "locked": "Uzamčeno",
+          "device_offline": "Zařízení offline",
+          "different_mode_than_central": "Odlišný režim než centrála",
+          "air_device_inactive": "Větrací zařízení neaktivní",
+          "mode_differs_from_ac_central": "Režim se liší od centrály klimatizace",
+          "mode_differs_from_ac_unit": "Režim se liší od klimatizační jednotky",
+          "heating_blocked_by_outdoor_temperature_limit": "Vytápění blokováno limitem venkovní teploty",
+          "cooling_blocked_by_outdoor_temperature_limit": "Chlazení blokováno limitem venkovní teploty",
+          "heating_mode_disabled": "Režim vytápění zakázán",
+          "cooling_mode_disabled": "Režim chlazení zakázán",
+          "ac_silent_mode": "Tichý režim klimatizace",
+          "unrecognized": "Neznámý důvod"
         }
       },
       "window_state": {
